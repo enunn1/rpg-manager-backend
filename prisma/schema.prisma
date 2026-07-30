@@ -14,37 +14,56 @@ datasource db {
 }
 
 model User {
-  id            String           @id @default(uuid())  
-  displayName   String
-  email         String           @unique
-  passwordHash  String
-  campaigns     Campaign[]       @relation("CreatedCampaigns")
-  characters    Character[]
-  memberships   CampaignMember[]
+  id           String @id @default(uuid())
+  displayName  String
+  email        String @unique
+  passwordHash String
+
+  campaigns       Campaign[]       @relation("CreatedCampaigns")
+  characters      Character[]
+  memberships     CampaignMember[]
+  campaignInvites CampaignInvite[] @relation("CreatedCampaignInvites")
 }
 
 model Campaign {
-  id              String          @id @default(uuid())
+  id              String           @id @default(uuid())
   name            String
   description     String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
   createdByUserId String
-  createdBy       User            @relation("CreatedCampaigns", fields: [createdByUserId], references: [id])
+  createdBy       User             @relation("CreatedCampaigns", fields: [createdByUserId], references: [id])
   sessions        Session[]
   npcs            NPC[]
   characters      Character[]
   encounters      Encounter[]
   members         CampaignMember[]
+  invites         CampaignInvite[]
 }
 
 model CampaignMember {
-  id         String    @id @default(uuid())
+  id         String       @id @default(uuid())
   role       CampaignRole
   userId     String
   campaignId String
-  user       User      @relation(fields: [userId], references: [id])
-  campaign   Campaign  @relation(fields: [campaignId], references: [id])
+  user       User         @relation(fields: [userId], references: [id])
+  campaign   Campaign     @relation(fields: [campaignId], references: [id])
+}
+
+model CampaignInvite {
+  id          String    @id @default(uuid())
+  code        String    @unique
+  campaignId  String
+  createdById String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  campaign  Campaign @relation(fields: [campaignId], references: [id])
+  createdBy User     @relation("CreatedCampaignInvites", fields: [createdById], references: [id])
+
+  @@index([campaignId])
+  @@index([createdById])
 }
 
 enum CampaignRole {
@@ -53,36 +72,36 @@ enum CampaignRole {
 }
 
 model Session {
-  id         String    @id @default(uuid())
+  id         String   @id @default(uuid())
   date       DateTime
   notes      String
   campaignId String
-  campaign   Campaign  @relation(fields: [campaignId], references: [id])
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
 }
 
 model Character {
-  id            String    @id @default(uuid())
-  name          String
-  class         String
-  level         Int
-  stats         Json
-  playerUserId  String
-  campaignId    String
-  player        User      @relation(fields: [playerUserId], references: [id])
-  campaign      Campaign  @relation(fields: [campaignId], references: [id])
+  id           String   @id @default(uuid())
+  name         String
+  class        String
+  level        Int
+  stats        Json
+  playerUserId String
+  campaignId   String
+  player       User     @relation(fields: [playerUserId], references: [id])
+  campaign     Campaign @relation(fields: [campaignId], references: [id])
 }
 
 model NPC {
-  id          String    @id @default(uuid())
+  id          String   @id @default(uuid())
   name        String
   role        String
   description String
   campaignId  String
-  campaign    Campaign  @relation(fields: [campaignId], references: [id])
+  campaign    Campaign @relation(fields: [campaignId], references: [id])
 }
 
 model Monster {
-  id         String    @id @default(uuid())
+  id         String             @id @default(uuid())
   name       String
   statBlock  Json
   source     String
@@ -90,7 +109,7 @@ model Monster {
 }
 
 model Encounter {
-  id         String    @id @default(uuid())
+  id         String             @id @default(uuid())
   name       String
   campaignId String
   campaign   Campaign           @relation(fields: [campaignId], references: [id])
