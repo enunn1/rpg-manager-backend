@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateCampaignDto } from "./dto/create-campaign.dto.js";
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class CampaignService {
@@ -83,7 +84,7 @@ export class CampaignService {
             throw new ForbiddenException('Only DMs can invite players.');
         }
 
-        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const code = randomBytes(4).toString('hex').toUpperCase();
 
         return this.prisma.campaignInvite.create({
             data: {

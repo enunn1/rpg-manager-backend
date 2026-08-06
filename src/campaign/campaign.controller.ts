@@ -35,7 +35,7 @@ export class CampaignController {
     }
 
     @UseGuards(JwtAuthGuard)
-    @Post(':id/invites')
+    @Post('join')
     async joinCampaign(@Body() dto: JoinCampaignDto, @Req() req) {
         return this.campaignService.joinCampaign(req.user.userId, dto.code);
     }
