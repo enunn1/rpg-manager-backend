@@ -31,12 +31,12 @@ export class CampaignController {
     @UseGuards(JwtAuthGuard)
     @Post(':id/invites')
     async createInvite(@Req() req, @Param('id') id: string) {
-        return this.campaignService.createInvite(id, req.user.userId);
+        return this.campaignService.createInvite(id, req.user.id);
     }
 
     @UseGuards(JwtAuthGuard)
     @Post('join')
     async joinCampaign(@Body() dto: JoinCampaignDto, @Req() req) {
-        return this.campaignService.joinCampaign(req.user.userId, dto.code);
+        return this.campaignService.joinCampaign(req.user.id, dto.code);
     }
 }
