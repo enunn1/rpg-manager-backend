@@ -81,15 +81,22 @@ model Session {
 }
 
 model Character {
-  id           String   @id @default(uuid())
+  id           String     @id @default(uuid())
   name         String
   class        String
-  level        Int
+  level        Int        @default(1)
   stats        Json
   playerUserId String
-  campaignId   String
-  player       User     @relation(fields: [playerUserId], references: [id])
-  campaign     Campaign @relation(fields: [campaignId], references: [id])
+  campaignId   String?
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  player       User       @relation(fields: [playerUserId], references: [id])
+  campaign     Campaign?  @relation(fields: [campaignId], references: [id])
+
+  @@index([playerUserId])
+  @@index([campaignId])
 }
 
 model NPC {
